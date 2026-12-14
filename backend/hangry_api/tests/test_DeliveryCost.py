@@ -1,3 +1,4 @@
+import pytest
 from api.controllers import Delivery
 from django_mock_queries.query import MockSet, MockModel
 
@@ -25,11 +26,9 @@ def test_MiddleOfTheRoadItems():
   #Assert
   assert cost == 5
 
-def test_LittleItems():
-  #Arrange
-  # TODO: Arrange the items to run the test
-  #Act
-  # TODO: Call the function that will be tested
-  #Assert
-  # TODO: replace the pass with an assert to test the value returned.
-  pass
+
+# A higher fee requires both the item count and distance to exceed their limits.
+@pytest.mark.parametrize("quantity, distance", [(2, 1), (5, 6), (11, 3)])
+def test_default_delivery_fee(quantity, distance):
+  order = MockSet(MockModel(quantity=quantity))
+  assert Delivery.calculate(order, distance) == 3.50
